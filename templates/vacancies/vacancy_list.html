@@ -6,19 +6,16 @@
     <div class="grid gap-5">
         {% for vacancy in vacancies %}
         <article class="content-card rounded-2xl p-6 md:p-8">
-            <div class="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-                <div class="min-w-0">
-                    <div class="flex flex-wrap gap-2 text-xs font-bold uppercase tracking-wide text-primary"><span>{{ vacancy.get_employment_type_display }}</span><span class="text-stone-300">•</span><span>{{ vacancy.department }}</span></div>
-                    <h2 class="mt-2 text-2xl font-bold text-gray-900"><a href="{% url 'vacancy-detail' vacancy.slug %}" class="hover:text-primary">{{ vacancy.job_title }}</a></h2>
-                    <p class="mt-3 max-w-3xl leading-7 text-gray-600">{{ vacancy.job_description_text|truncatewords:24 }}</p>
-                    <div class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-500">
-                        <span class="font-bold text-primary">{{ vacancy.number_of_posts }} post{{ vacancy.number_of_posts|pluralize }}</span>
-                        <span>{{ vacancy.location }}</span>
-                        <span>Closes {{ vacancy.application_deadline|date:"d F Y" }}</span>
-                        {% if vacancy.reference_number %}<span>Ref: {{ vacancy.reference_number }}</span>{% endif %}
-                    </div>
+            <p class="text-xs font-bold uppercase tracking-wide text-primary">{{ vacancy.department }}</p>
+            <h2 class="mt-2 text-2xl font-bold text-gray-900"><a href="{% url 'vacancy-detail' vacancy.slug %}" class="hover:text-primary">{{ vacancy.job_title }}</a></h2>
+            <p class="mt-3 max-w-3xl leading-7 text-gray-600">{{ vacancy.job_description_text|truncatewords:24 }}</p>
+            <div class="mt-5 flex flex-col gap-4 border-t border-stone-200 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-600">
+                    <span class="font-bold text-primary">{{ vacancy.number_of_posts }} post{{ vacancy.number_of_posts|pluralize }}</span>
+                    <span>Closes <time datetime="{{ vacancy.application_deadline|date:'Y-m-d' }}">{{ vacancy.application_deadline|date:"d F Y" }}</time></span>
+                    {% if vacancy.reference_number %}<span>Ref. {{ vacancy.reference_number }}</span>{% endif %}
                 </div>
-                <a href="{% url 'vacancy-detail' vacancy.slug %}" class="btn-primary shrink-0">View vacancy</a>
+                <a href="{% url 'vacancy-detail' vacancy.slug %}" class="btn-primary shrink-0 text-center font-bold hover:bg-primary-dark">View vacancy</a>
             </div>
         </article>
         {% empty %}<div class="content-card rounded-2xl p-10 text-center"><h2 class="text-2xl font-bold">No current vacancies</h2><p class="mt-3 text-gray-600">There are no open positions at present. Please check again later.</p></div>{% endfor %}

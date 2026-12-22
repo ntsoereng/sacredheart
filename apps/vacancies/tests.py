@@ -63,6 +63,24 @@ class PublicVacancyTests(TestCase):
         self.assertContains(detail, "Number of posts")
         self.assertContains(detail, ">3</dd>")
 
+    def test_public_vacancies_omit_employment_type_and_location(self):
+        vacancy = Vacancy.objects.create(**vacancy_data(
+            employment_type="part_time",
+            location="Recruitment campus annex",
+        ))
+        urls = (
+            reverse("vacancy-list"),
+            reverse("home"),
+            reverse("vacancy-detail", args=[vacancy.slug]),
+        )
+
+        for url in urls:
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertContains(response, vacancy.job_title)
+                self.assertNotContains(response, vacancy.get_employment_type_display())
+                self.assertNotContains(response, vacancy.location)
+
     def test_list_and_search_preview_the_job_description(self):
         vacancy = Vacancy.objects.create(**vacancy_data(
             short_summary="Earlier vacancy summary.",

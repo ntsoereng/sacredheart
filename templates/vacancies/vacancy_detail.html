@@ -27,36 +27,30 @@
                     </div>
                 </dl>
             </div>
-            <div class="p-6">
-                <dl class="grid grid-cols-2 gap-x-5 gap-y-4 break-words text-sm">
-                    <div>
-                        <dt class="text-gray-600">Employment type</dt>
-                        <dd class="mt-1 font-semibold text-gray-900">{{ vacancy.get_employment_type_display }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-gray-600">Location</dt>
-                        <dd class="mt-1 font-semibold text-gray-900">{{ vacancy.location }}</dd>
-                    </div>
+            <div class="grid gap-4 px-6 py-4">
+                {% if vacancy.expected_start_date or vacancy.reference_number or vacancy.contact_person %}
+                <dl class="grid gap-3 break-words text-sm">
                     {% if vacancy.expected_start_date %}
-                    <div>
+                    <div class="grid grid-cols-2 gap-3">
                         <dt class="text-gray-600">Expected start date</dt>
-                        <dd class="mt-1 font-semibold text-gray-900"><time datetime="{{ vacancy.expected_start_date|date:'Y-m-d' }}">{{ vacancy.expected_start_date|date:"j F Y" }}</time></dd>
+                        <dd class="font-semibold text-gray-900"><time datetime="{{ vacancy.expected_start_date|date:'Y-m-d' }}">{{ vacancy.expected_start_date|date:"j F Y" }}</time></dd>
                     </div>
                     {% endif %}
                     {% if vacancy.reference_number %}
-                    <div>
+                    <div class="grid grid-cols-2 gap-3">
                         <dt class="text-gray-600">Reference</dt>
-                        <dd class="mt-1 font-semibold text-gray-900">{{ vacancy.reference_number }}</dd>
+                        <dd class="font-semibold text-gray-900">{{ vacancy.reference_number }}</dd>
                     </div>
                     {% endif %}
                     {% if vacancy.contact_person %}
-                    <div>
+                    <div class="grid grid-cols-2 gap-3">
                         <dt class="text-gray-600">Contact person</dt>
-                        <dd class="mt-1 font-semibold text-gray-900">{{ vacancy.contact_person }}</dd>
+                        <dd class="font-semibold text-gray-900">{{ vacancy.contact_person }}</dd>
                     </div>
                     {% endif %}
                 </dl>
-                <a href="#how-to-apply" class="text-link mt-5 inline-flex items-center gap-2 text-sm">How to apply <span aria-hidden="true">↓</span></a>
+                {% endif %}
+                <a href="#how-to-apply" class="text-link inline-flex w-fit items-center gap-2 text-sm">How to apply <span aria-hidden="true">↓</span></a>
             </div>
         </aside>
 
