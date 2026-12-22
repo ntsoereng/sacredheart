@@ -97,9 +97,9 @@ class StaffVacancyForm(forms.ModelForm):
     class Meta:
         model = Vacancy
         fields = (
-            "job_title", "department", "employment_type", "location",
-            "application_deadline", "expected_start_date", "status",
-            "reference_number", "short_summary", "job_description",
+            "job_title", "department", "employment_type", "number_of_posts",
+            "location", "reference_number", "application_deadline",
+            "expected_start_date", "status", "job_description",
             "minimum_qualifications", "experience_requirements",
             "skills_competencies", "additional_requirements",
             "application_instructions", "contact_email", "contact_person",
@@ -108,7 +108,6 @@ class StaffVacancyForm(forms.ModelForm):
         widgets = {
             "application_deadline": forms.DateInput(attrs={"type": "date"}),
             "expected_start_date": forms.DateInput(attrs={"type": "date"}),
-            "short_summary": forms.Textarea(attrs={"rows": 3}),
             "job_description": forms.HiddenInput(),
             "minimum_qualifications": forms.HiddenInput(),
             "experience_requirements": forms.HiddenInput(),

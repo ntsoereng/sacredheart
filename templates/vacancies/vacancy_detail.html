@@ -1,18 +1,99 @@
 {% extends "base.html" %}
 {% block title %}{{ vacancy.job_title }} | Vacancies{% endblock %}
 {% block content %}
-<section class="page-hero py-14 text-white"><div class="mx-auto max-w-5xl px-6"><a href="{% url 'vacancy-list' %}" class="text-sm font-bold text-gold-light">← All vacancies</a><p class="mt-6 text-sm font-bold uppercase tracking-[0.18em] text-gold-light">{{ vacancy.department }}</p><h1 class="mt-2 text-4xl font-bold md:text-5xl">{{ vacancy.job_title }}</h1><p class="mt-4 text-lg text-white/75">{{ vacancy.get_employment_type_display }} · {{ vacancy.location }}</p></div></section>
-<section class="soft-section py-12 md:py-18"><div class="mx-auto grid max-w-6xl gap-8 px-6 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
-    <article class="content-card rounded-2xl p-7 md:p-10"><p class="text-lg leading-8 text-gray-700">{{ vacancy.short_summary }}</p>
-        <div class="mt-9 space-y-9 border-t border-stone-200 pt-8">
-            <section><h2 class="text-2xl font-bold">Job description</h2><div class="rich-content mt-4 text-gray-700">{{ vacancy.job_description|safe }}</div></section>
-            <section><h2 class="text-2xl font-bold">Minimum qualifications</h2><div class="rich-content mt-4 text-gray-700">{{ vacancy.minimum_qualifications|safe }}</div></section>
-            <section><h2 class="text-2xl font-bold">Experience requirements</h2><div class="rich-content mt-4 text-gray-700">{{ vacancy.experience_requirements|safe }}</div></section>
-            <section><h2 class="text-2xl font-bold">Skills and competencies</h2><div class="rich-content mt-4 text-gray-700">{{ vacancy.skills_competencies|safe }}</div></section>
-            {% if vacancy.additional_requirements %}<section><h2 class="text-2xl font-bold">Additional requirements</h2><div class="rich-content mt-4 text-gray-700">{{ vacancy.additional_requirements|safe }}</div></section>{% endif %}
-            <section><h2 class="text-2xl font-bold">How to apply</h2><div class="rich-content mt-4 text-gray-700">{{ vacancy.application_instructions|safe }}</div></section>
-        </div>
-    </article>
-    <aside class="rounded-2xl bg-primary p-6 text-white shadow-lg lg:sticky lg:top-24"><h2 class="text-xl font-bold">Vacancy details</h2><dl class="mt-5 space-y-4 text-sm"><div><dt class="text-white/55">Deadline</dt><dd class="mt-1 font-bold text-gold-light">{{ vacancy.application_deadline|date:"d F Y" }}</dd></div>{% if vacancy.expected_start_date %}<div><dt class="text-white/55">Expected start date</dt><dd class="mt-1 font-semibold">{{ vacancy.expected_start_date|date:"d F Y" }}</dd></div>{% endif %}<div><dt class="text-white/55">Employment type</dt><dd class="mt-1 font-semibold">{{ vacancy.get_employment_type_display }}</dd></div><div><dt class="text-white/55">Location</dt><dd class="mt-1 font-semibold">{{ vacancy.location }}</dd></div>{% if vacancy.reference_number %}<div><dt class="text-white/55">Reference</dt><dd class="mt-1 font-semibold">{{ vacancy.reference_number }}</dd></div>{% endif %}{% if vacancy.contact_person %}<div><dt class="text-white/55">Contact person</dt><dd class="mt-1 font-semibold">{{ vacancy.contact_person }}</dd></div>{% endif %}</dl><a href="mailto:{{ vacancy.contact_email }}?subject={{ vacancy.job_title|urlencode }}{% if vacancy.reference_number %}%20-%20{{ vacancy.reference_number|urlencode }}{% endif %}" class="mt-6 block rounded-xl bg-gold px-5 py-3 text-center font-bold text-primary hover:bg-gold-light">Apply by email</a><p class="mt-3 break-all text-center text-xs text-white/60">{{ vacancy.contact_email }}</p></aside>
-</div></section>
+<section class="page-hero py-8 text-white sm:py-12">
+    <div class="mx-auto max-w-6xl px-5 sm:px-6">
+        <a href="{% url 'vacancy-list' %}" class="inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-bold text-gold-light hover:text-white focus-visible:ring-2 focus-visible:ring-gold-light">
+            <span aria-hidden="true">←</span> All vacancies
+        </a>
+        <p class="mt-4 text-sm font-bold uppercase tracking-[0.18em] text-gold-light">{{ vacancy.department }}</p>
+        <h1 class="mt-2 max-w-4xl break-words text-4xl font-bold leading-tight md:text-5xl">{{ vacancy.job_title }}</h1>
+    </div>
+</section>
+
+<div class="soft-section py-8 md:py-12">
+    <div class="mx-auto grid max-w-6xl gap-6 px-5 sm:px-6 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start lg:gap-8">
+        <aside aria-labelledby="vacancy-details-heading" class="overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1">
+            <div class="bg-primary px-6 py-5 text-white">
+                <h2 id="vacancy-details-heading" class="text-xl font-bold">Vacancy details</h2>
+                <dl class="mt-4 grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                        <dt class="text-white/80">Application deadline</dt>
+                        <dd class="mt-1 text-base font-bold text-gold-light"><time datetime="{{ vacancy.application_deadline|date:'Y-m-d' }}">{{ vacancy.application_deadline|date:"j F Y" }}</time></dd>
+                    </div>
+                    <div>
+                        <dt class="text-white/80">Number of posts</dt>
+                        <dd class="mt-1 break-words text-base font-bold text-gold-light">{{ vacancy.number_of_posts }}</dd>
+                    </div>
+                </dl>
+            </div>
+            <div class="p-6">
+                <dl class="grid grid-cols-2 gap-x-5 gap-y-4 break-words text-sm">
+                    <div>
+                        <dt class="text-gray-600">Employment type</dt>
+                        <dd class="mt-1 font-semibold text-gray-900">{{ vacancy.get_employment_type_display }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-gray-600">Location</dt>
+                        <dd class="mt-1 font-semibold text-gray-900">{{ vacancy.location }}</dd>
+                    </div>
+                    {% if vacancy.expected_start_date %}
+                    <div>
+                        <dt class="text-gray-600">Expected start date</dt>
+                        <dd class="mt-1 font-semibold text-gray-900"><time datetime="{{ vacancy.expected_start_date|date:'Y-m-d' }}">{{ vacancy.expected_start_date|date:"j F Y" }}</time></dd>
+                    </div>
+                    {% endif %}
+                    {% if vacancy.reference_number %}
+                    <div>
+                        <dt class="text-gray-600">Reference</dt>
+                        <dd class="mt-1 font-semibold text-gray-900">{{ vacancy.reference_number }}</dd>
+                    </div>
+                    {% endif %}
+                    {% if vacancy.contact_person %}
+                    <div>
+                        <dt class="text-gray-600">Contact person</dt>
+                        <dd class="mt-1 font-semibold text-gray-900">{{ vacancy.contact_person }}</dd>
+                    </div>
+                    {% endif %}
+                </dl>
+                <a href="#how-to-apply" class="text-link mt-5 inline-flex items-center gap-2 text-sm">How to apply <span aria-hidden="true">↓</span></a>
+            </div>
+        </aside>
+
+        <article class="min-w-0 overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-sm lg:col-start-1 lg:row-start-1">
+            <div class="divide-y divide-stone-200 px-6 sm:px-8 md:px-10">
+                <section class="py-6 md:py-8">
+                    <h2 class="text-2xl font-bold text-gray-900 sm:text-3xl">Job description</h2>
+                    <div class="rich-content mt-4 break-words leading-7 text-gray-700">{{ vacancy.job_description|safe }}</div>
+                </section>
+                <section class="py-6 md:py-8">
+                    <h2 class="text-2xl font-bold text-gray-900">Minimum qualifications</h2>
+                    <div class="rich-content mt-3 break-words leading-7 text-gray-700">{{ vacancy.minimum_qualifications|safe }}</div>
+                </section>
+                <section class="py-6 md:py-8">
+                    <h2 class="text-2xl font-bold text-gray-900">Experience requirements</h2>
+                    <div class="rich-content mt-3 break-words leading-7 text-gray-700">{{ vacancy.experience_requirements|safe }}</div>
+                </section>
+                <section class="py-6 md:py-8">
+                    <h2 class="text-2xl font-bold text-gray-900">Skills and competencies</h2>
+                    <div class="rich-content mt-3 break-words leading-7 text-gray-700">{{ vacancy.skills_competencies|safe }}</div>
+                </section>
+                {% if vacancy.has_additional_requirements %}
+                <section class="py-6 md:py-8">
+                    <h2 class="text-2xl font-bold text-gray-900">Additional requirements</h2>
+                    <div class="rich-content mt-3 break-words leading-7 text-gray-700">{{ vacancy.additional_requirements|safe }}</div>
+                </section>
+                {% endif %}
+            </div>
+            <section id="how-to-apply" class="scroll-mt-24 border-t border-stone-200 bg-stone-50 px-6 py-6 sm:px-8 md:px-10 md:py-8">
+                <h2 class="text-2xl font-bold text-gray-900">How to apply</h2>
+                <div class="rich-content mt-3 break-words leading-7 text-gray-700">{{ vacancy.application_instructions|safe }}</div>
+                <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <a href="mailto:{{ vacancy.contact_email }}?subject={{ vacancy.job_title|urlencode }}{% if vacancy.reference_number %}%20-%20{{ vacancy.reference_number|urlencode }}{% endif %}" class="btn-primary inline-flex font-bold hover:bg-primary-dark focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2">Apply by email</a>
+                    <p class="break-all text-sm text-gray-600">{{ vacancy.contact_email }}</p>
+                </div>
+            </section>
+        </article>
+    </div>
+</div>
 {% endblock %}

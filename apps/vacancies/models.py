@@ -1,9 +1,20 @@
+import re
+from html import unescape
+
 from django.conf import settings
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils import timezone
+from django.utils.html import strip_tags
 from django.utils.text import slugify
 
 from apps.posts.content import sanitize_post_html
+
+
+def _rich_text_to_plain_text(value):
+    # Keep words from adjacent paragraphs and list items apart.
+    spaced = re.sub(r"</(?:blockquote|h[23]|li|p)>|<br\s*/?>", " ", value)
+    return " ".join(unescape(strip_tags(spaced)).split())
 
 
 class VacancyQuerySet(models.QuerySet):
@@ -32,12 +43,18 @@ class Vacancy(models.Model):
     slug = models.SlugField(max_length=240, unique=True, blank=True)
     department = models.CharField(max_length=200, verbose_name="Department / subject")
     employment_type = models.CharField(max_length=20, choices=EMPLOYMENT_TYPES)
+    number_of_posts = models.PositiveIntegerField(
+        default=1,
+        validators=[MinValueValidator(1)],
+        help_text="Enter at least 1.",
+    )
     location = models.CharField(max_length=200, default="Sacred Heart High School")
     application_deadline = models.DateField()
     expected_start_date = models.DateField(blank=True, null=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="open")
     reference_number = models.CharField(max_length=100, blank=True)
-    short_summary = models.TextField(help_text="A 1–3 sentence overview for listings.")
+    # Retain saved summaries for existing vacancies.
+    short_summary = models.TextField(blank=True, editable=False)
     job_description = models.TextField()
     minimum_qualifications = models.TextField()
     experience_requirements = models.TextField()
@@ -83,6 +100,14 @@ class Vacancy(models.Model):
         for field in rich_fields:
             setattr(self, field, sanitize_post_html(getattr(self, field)))
         super().save(*args, **kwargs)
+
+    @property
+    def job_description_text(self):
+        return _rich_text_to_plain_text(self.job_description)
+
+    @property
+    def has_additional_requirements(self):
+        return bool(_rich_text_to_plain_text(self.additional_requirements).strip(" \u200b\ufeff"))
 
     @property
     def is_accepting_applications(self):

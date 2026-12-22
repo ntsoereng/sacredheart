@@ -92,6 +92,8 @@ class HomeView(TemplateView):
             "event_date", "start_time", "title"
         )[:3]
 
+        context["current_vacancies"] = Vacancy.objects.publicly_visible()[:3]
+
         context["principal"] = (
             StaffMember.objects.filter(
                 is_active=True,
@@ -262,7 +264,6 @@ class SearchView(TemplateView):
             Vacancy.objects.publicly_visible().filter(
                 Q(job_title__icontains=query)
                 | Q(department__icontains=query)
-                | Q(short_summary__icontains=query)
                 | Q(job_description__icontains=query)
             )
         )
